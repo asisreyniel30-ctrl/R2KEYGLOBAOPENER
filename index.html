@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Opener Studio</title>
+<meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Opener Studio">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%237c4dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0f14'/%3E%3Cpath d='M18 22l14-8 14 8v20l-14 8-14-8z' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 22l14 8 14-8M32 30v20' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%237c4dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='%230b0f14'/%3E%3Cpath d='M18 22l14-8 14 8v20l-14 8-14-8z' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 22l14 8 14-8M32 30v20' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Browser tool for the GLOBAL.IFF file of 2K mobile games. Open the file, browse textures with previews, listen to the Ogg audio, inspect mesh and other resources as hex, search by resource ID, export items, replace textures with your own image and save a modified IFF. Runs offline on your device. Also called IFF studio, IFF unpacker, 2K mobile mod tool.">
+<style>
+:root{--bg:#0b0f14;--bg2:#10161d;--surface:#151c24;--surface2:#1c252f;--line:#26323e;--fg:#e9eff5;--muted:#8d9bab;--accent:#22d3ee;--accent2:#7c6cff;--accent-fg:#031a20;--grad:linear-gradient(135deg,#22d3ee,#7c6cff);--save:#22d3ee;--save-fg:#031a20;--okbg:rgba(52,211,153,.12);--okfg:#4ade9f;--sel:rgba(34,211,238,.10);--warn:#fbab5c;--checker1:#1b232c;--checker2:#242e39;--shadow:0 8px 30px rgba(0,0,0,.35);--r:16px;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef2f7;--bg2:#e6ecf3;--surface:#fff;--surface2:#eaf0f6;--line:#d6dee8;--fg:#0f1720;--muted:#5a6b7c;--accent:#0891b2;--accent2:#5b4be0;--accent-fg:#fff;--grad:linear-gradient(135deg,#0891b2,#5b4be0);--save:#0891b2;--save-fg:#fff;--okbg:#e0f5ec;--okfg:#15803d;--sel:rgba(8,145,178,.09);--warn:#b45309;--checker1:#e2e8ef;--checker2:#f5f8fb;--shadow:0 8px 30px rgba(20,40,70,.10);color-scheme:light}}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(900px 420px at 80% -10%,rgba(124,108,255,.14),transparent 60%),radial-gradient(800px 400px at 0% -5%,rgba(34,211,238,.12),transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+/* app bar */
+.appbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.appbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow)}
+.logo svg{width:24px;height:24px}
+.brand{min-width:0;flex:1}
+h1{font-size:17px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12.5px;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:8px;flex:none}
+/* buttons */
+button,.btn{font:600 14.5px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-align:center;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;user-select:none}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+button:active,.btn:active{transform:scale(.97)}
+.btn svg,button svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(34,211,238,.25)}
+.btn.save,button.save{background:var(--save);color:var(--save-fg);border-color:transparent}
+button.save{background:var(--grad);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+button.sm{min-height:40px;font-size:13.5px;border-radius:10px;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,.item:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=file]{display:none}
+/* layout */
+main{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.banner{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted);overflow-wrap:anywhere;display:flex;gap:12px;align-items:center}
+.banner::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted);opacity:.6}
+.banner.ok{background:var(--okbg);color:var(--okfg);border-color:transparent}.banner.ok::before{background:var(--okfg);opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--okfg) 22%,transparent)}
+.banner.err{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}.banner.err::before{background:var(--warn);opacity:1}
+.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:-6px}.bar>i{display:block;height:100%;width:0;background:var(--grad);transition:width .15s;border-radius:3px}
+.note{font-size:12.5px;color:var(--muted);margin:0 2px}
+#status{grid-column:1/-1}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+details.panel{padding:0;overflow:hidden}
+summary{cursor:pointer;font-size:14.5px;font-weight:600;color:var(--fg);padding:14px 18px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details[open] summary::after{transform:rotate(-135deg)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:4px 18px 16px;font:12.5px ui-monospace,"SF Mono",Menlo,monospace}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+#sInfo{padding:12px 0 0}
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:38px;border-radius:10px;padding:0 14px;font-size:13.5px;background:transparent;border-color:transparent;color:var(--muted)}
+.tabs button:hover{color:var(--fg);border-color:transparent}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--fg);border-color:var(--line);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tabs button[aria-selected=true] small{background:var(--grad);color:#fff;opacity:1}
+.tabs small{font-weight:600;opacity:1;margin-left:7px;font-size:11px;background:var(--surface2);color:var(--muted);padding:2px 7px;border-radius:20px}
+input[type=search],select,input[type=number]{width:100%;font:15px Inter,system-ui,sans-serif;background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px;margin-top:12px}
+input[type=search]{padding-left:42px;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d9bab' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 14px 50%/18px no-repeat}
+select{min-height:42px;margin-top:0;appearance:auto}
+.count{font-size:12.5px;color:var(--muted);margin:12px 4px 8px}
+#list{max-height:min(56vh,520px);overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg2);overscroll-behavior:contain;scrollbar-width:thin}
+.item{display:flex;gap:14px;align-items:center;width:100%;min-height:72px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 12px;font-weight:400;justify-content:flex-start;text-align:left;position:relative}
+.item:hover{background:var(--surface2)}
+.item:last-child{border-bottom:0}
+.item[aria-current=true]{background:var(--sel)}
+.item[aria-current=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--grad)}
+.item.edited .th{box-shadow:0 0 0 2px var(--accent)}
+.th{flex:none;width:52px;height:52px;border-radius:10px;background:repeating-conic-gradient(var(--checker1) 0 25%,var(--checker2) 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:20px;border:1px solid var(--line)}
+.th canvas{max-width:100%;max-height:100%}.th span{font-size:10px;text-align:center;line-height:1.1}
+.item.g .th{background:var(--surface2)}
+.tx{min-width:0;display:flex;flex-direction:column;gap:1px}.tx b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}.tx span{color:var(--muted);font-size:12.5px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px}.pager span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.vhead h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}.vhead span{color:var(--muted);font-size:13px;background:var(--surface2);padding:3px 10px;border-radius:20px}
+.preview{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:repeating-conic-gradient(var(--checker1) 0 25%,var(--checker2) 0 50%) 0 0/16px 16px;display:flex;justify-content:center;padding:8px;overflow:auto}.preview canvas{max-width:100%;height:auto;border-radius:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.opts label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}.opts label select,.opts label input[type=number]{margin-top:0}
+.opts label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:14px;font-weight:500;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px}
+.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}.opts input[type=color]{width:100%;height:46px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+audio{width:100%;margin-top:14px;border-radius:12px}
+pre#hex{margin:14px 0 0;max-height:320px;overflow:auto;font:12px/1.55 ui-monospace,"SF Mono",Menlo,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--fg)}
+/* wide screens: two-pane app layout */
+@media (min-width:960px){
+ main{grid-template-columns:380px minmax(0,1fr);align-items:start}
+ #info,#saveInfo,#barWrap{grid-column:1/-1}
+ #browser{position:sticky;top:84px}
+ #list{max-height:calc(100vh - 360px);min-height:240px}
+ .sub{white-space:normal}
+}
+@media (max-width:520px){
+ .appbar-in{flex-wrap:wrap}.brand{flex-basis:calc(100% - 52px)}
+ .actions{width:100%}.actions .btn,.actions button{flex:1}
+ .sub{display:none}
+ h1{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.bar>i,button,.btn,summary::after{transition:none}}
+</style></head><body>
+<header class="appbar"><div class="appbar-in">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><path d="M18 22l14-8 14 8v20l-14 8-14-8z" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 22l14 8 14-8M32 30v20" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linejoin="round"/></svg></div>
+  <div class="brand"><h1>Global Opener Studio</h1><p class="sub">Browse textures, mesh &amp; audio inside GLOBAL.IFF · runs on your device</p></div>
+  <div class="actions">
+    <label class="btn primary" for="fileIn" id="openBtn" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open IFF</label><input id="fileIn" type="file" accept="*/*">
+    <button class="save" id="saveBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Save IFF</button>
+  </div>
+</div></header>
+<main>
+<div class="banner" id="status">No file open. Tap Open IFF and choose your GLOBAL.IFF.</div>
+<div class="bar" id="barWrap" hidden><i id="bar"></i></div>
+<p class="note" id="saveInfo">No changes yet.</p>
+<details class="panel" id="info"><summary>File information</summary><dl id="fInfo"></dl></details>
+
+<section class="panel" id="browser" hidden>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="tex" aria-selected="true">Textures</button>
+    <button role="tab" data-tab="mesh" aria-selected="false">Mesh</button>
+    <button role="tab" data-tab="aud" aria-selected="false">Audio</button>
+    <button role="tab" data-tab="all" aria-selected="false">All</button>
+    <button role="tab" data-tab="oth" aria-selected="false">Other</button>
+  </div>
+  <input id="q" type="search" placeholder="Search ID, #number, size or format" aria-label="Search resources">
+  <div class="count" id="count"></div>
+  <div id="list" role="listbox" aria-label="Resources"></div>
+  <div class="pager"><button id="prev">‹ Previous</button><span id="pos"></span><button id="next">Next ›</button></div>
+</section>
+
+<section class="panel" id="viewer" hidden>
+  <div class="vhead"><h2 id="vTitle"></h2><span id="vSub"></span></div>
+  <dl id="sInfo"></dl>
+  <div id="vTex" hidden>
+    <div class="row" id="cmWrap"><select id="cmSel" aria-label="Channel view"><option value="r">Red channel</option><option value="g">Green channel</option><option value="rg">Red + green</option><option value="n">Normal map</option></select></div>
+    <div class="preview"><canvas id="sCanvas"></canvas></div>
+    <div class="opts" id="sOpts">
+      <label>Fit image<select id="oFit"><option value="stretch">Stretch to fill</option><option value="cover">Cover (crop)</option><option value="contain">Contain (pad)</option></select></label>
+      <label>Tile pattern<select id="oTile"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label>
+      <label>Background<input id="oBg" type="color" value="#ffffff"></label>
+      <label class="chk"><input id="oFlip" type="checkbox"> Flip vertically</label>
+      <label class="chk" id="oAlphaWrap"><input id="oAlpha" type="checkbox" checked> Keep transparency</label>
+    </div>
+    <div class="row">
+      <label class="btn save sm" for="imgIn" id="replBtn" tabindex="0" style="min-height:42px;border-radius:10px;font-size:14px">Replace with image…</label><input id="imgIn" type="file" accept="image/*">
+      <button class="sm" id="sExport">Export PNG</button><button class="sm" id="sRevert">Revert</button>
+    </div>
+  </div>
+  <div id="vAud" hidden><audio id="aEl" controls preload="metadata"></audio>
+    <div class="row"><button class="sm" id="aExport">Export .ogg</button></div></div>
+  <div id="vRaw" hidden>
+    <div class="row"><select id="rawSel" aria-label="Buffer"></select><select id="modeSel" aria-label="View mode"><option value="image">Image view</option><option value="points">3D points</option><option value="words">Words (u32 / float)</option><option value="hex">Hex</option></select></div>
+    <div class="opts" id="rawOpts">
+      <label id="lW">Width (px)<input id="iW" type="number" min="1" value="256"></label>
+      <label id="lC">Bytes per pixel<select id="iC"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label id="lT">Point format<select id="pT"><option value="f32">float32</option><option value="i16">int16 normalised</option><option value="u16">uint16 normalised</option><option value="i8">int8</option><option value="u8">uint8</option></select></label>
+      <label id="lS">Stride (bytes)<input id="pS" type="number" min="1" value="12"></label>
+      <label id="lO">Offset (bytes)<input id="pO" type="number" min="0" value="0"></label>
+      <label id="lL">Length (bytes)<input id="rL" type="number" min="1"></label>
+    </div>
+    <div class="preview" id="rcWrap"><canvas id="rc" width="420" height="420" style="touch-action:none;image-rendering:pixelated"></canvas></div>
+    <pre id="hex"></pre>
+    <div class="row"><button class="sm" id="rawExport">Export raw .bin</button></div>
+  </div>
+  <p class="note" id="sNote"></p>
+</section>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const FMT = {15:"ETC2 RGB",16:"ETC2 RGBA",1:"RGBA8",2:"RG8 (2-channel)",4:"RG8 (2-channel)",6:"R8 (1-channel)",7:"RG8 normal map"}, REPL = {15:1,16:1,1:1};
+const DEFCM = {2:"r",4:"r",6:"r",7:"n"}; let CM = "r";
+const TEX_TYPE = 0x5c369069, GEO = 0xe26c9b5d, MDL = 0xf4257702, AUD = 0x1aedda1f;
+let buf, dv, b0, b0dv, b1, b2, blocks = [], tex = [], res = [], edits = new Map(), cur = -1, fileName = "GLOBAL.IFF";
+let tab = "tex", list = [], pos = -1, audURL = null, rawViews = [], io = null;
+const itemEl = new Map();
+const hex8 = n => n.toString(16).toUpperCase().padStart(8,"0");
+const kb = n => n >= 1048576 ? (n/1048576).toFixed(1)+" MB" : (n/1024).toFixed(1)+" KB";
+function setStatus(t, err, ok){ const s=$("#status"); s.textContent=t; s.classList.toggle("err",!!err); s.classList.toggle("ok",!!ok); }
+function setBar(p){ $("#barWrap").hidden = p==null; if(p!=null) $("#bar").style.width = Math.round(p*100)+"%"; }
+const tick = () => new Promise(r => setTimeout(r, 0));
+const u64 = i => dv.getUint32(i*8,true) + dv.getUint32(i*8+4,true)*4294967296;
+/* ---------- container ---------- */
+async function inflate(bytes, usize){
+  const out = new Uint8Array(usize); let pos = 0;
+  const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+  for(;;){ const {done,value} = await rd.read(); if(done) break; out.set(value,pos); pos += value.length; }
+  if(pos !== usize) throw new Error("Block size mismatch");
+  return out;
+}
+async function deflate(u8){
+  const parts = []; let size = 0;
+  const rd = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate")).getReader();
+  for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); size += value.length; }
+  const out = new Uint8Array(size); let p = 0; for(const c of parts){ out.set(c,p); p += c.length; }
+  return out;
+}
+function levelBytes(fmt,w,h){
+  if(fmt===1) return w*h*4;
+  if(fmt===2||fmt===4||fmt===7) return w*h*2;
+  if(fmt===6) return w*h;
+  return Math.ceil(w/4)*Math.ceil(h/4)*(fmt===15?8:16);
+}
+function chain(fmt,w,h,budget){
+  const lv = []; let used = 0, lw = w, lh = h;
+  for(;;){
+    const n = levelBytes(fmt,lw,lh);
+    if(used + n > budget) break;
+    lv.push({w:lw,h:lh,off:used,n}); used += n;
+    if(lw===1 && lh===1) break;
+    lw = Math.max(1,lw>>1); lh = Math.max(1,lh>>1);
+  }
+  return lv;
+}
+
+/* ---------- scanning ---------- */
+function oggInfo(u8,s){
+  if(u8[s]!==79||u8[s+1]!==103||u8[s+2]!==103||u8[s+3]!==83) return null;
+  let p=s, end=s, last=0;
+  while(p+27<=u8.length && u8[p]===79 && u8[p+1]===103 && u8[p+2]===103 && u8[p+3]===83){
+    const ns=u8[p+26]; let body=0; for(let i=0;i<ns;i++) body+=u8[p+27+i];
+    const g=new DataView(u8.buffer,u8.byteOffset+p+6,8); last=g.getUint32(0,true)+g.getUint32(4,true)*4294967296;
+    end=p+27+ns+body; if(u8[p+5]&4) break; p=end;
+  }
+  const q=s+28, ch=u8[q+11], rate=new DataView(u8.buffer,u8.byteOffset+q+12,4).getUint32(0,true);
+  return {end, ch, rate, dur: rate ? last/rate : 0};
+}
+const gapIn = (arr,p,max) => { let lo=0,hi=arr.length; while(lo<hi){ const m=(lo+hi)>>1; if(arr[m]<=p) lo=m+1; else hi=m; } return (lo<arr.length?arr[lo]:max)-p; };
+
+async function openFile(file){
+  try{
+    if(typeof DecompressionStream === "undefined") throw new Error("This browser is too old. Use a recent Chrome.");
+    fileName = file.name || "GLOBAL.IFF";
+    setStatus("Reading file…"); setBar(0.05); await tick();
+    buf = new Uint8Array(await file.arrayBuffer()); dv = new DataView(buf.buffer);
+    if(buf.length < 1024 || dv.getUint32(0,true) !== 0xff3bef94) throw new Error("This is not a 2K mobile GLOBAL.IFF (header not recognised).");
+    const nb = u64(2), nrec = u64(4);
+    if(nb !== 3) throw new Error("Unexpected layout: "+nb+" blocks (expected 3).");
+    blocks = [];
+    for(let i=0;i<nb;i++){ const q = 6+7*i; blocks.push({q, usize:u64(q+2), off:u64(q+4), csize:u64(q+5)}); }
+    for(let i=0;i<nb;i++){
+      const b = blocks[i];
+      if(String.fromCharCode(...buf.subarray(b.off,b.off+4)) !== "ZLIB") throw new Error("Block "+i+" is not zlib data.");
+      if(i+1<nb && blocks[i+1].off !== b.off + b.csize) throw new Error("Blocks are not contiguous.");
+    }
+    if(blocks[nb-1].off + blocks[nb-1].csize !== buf.length) throw new Error("File size does not match its header.");
+    const un = i => inflate(buf.subarray(blocks[i].off+16, blocks[i].off+blocks[i].csize), blocks[i].usize);
+    setStatus("Unpacking block 1 of 3…"); setBar(0.12); await tick();
+    b0 = await un(0); b0dv = new DataView(b0.buffer);
+    setStatus("Unpacking textures and meshes (large, please wait)…"); setBar(0.35); await tick();
+    b1 = await un(1);
+    setStatus("Unpacking audio…"); setBar(0.75); await tick();
+    b2 = await un(2);
+    setBar(0.85); await tick();
+    let qi = 6+7*nb+nrec; const recs = [];
+    for(let r=0;r<nrec;r++){
+      const hi = dv.getUint32(qi*8+4,true), lo = dv.getUint32(qi*8,true), n = u64(qi+1), parts = [];
+      for(let j=0;j<n;j++) parts.push(u64(qi+2+j));
+      recs.push({hi,lo,n,parts}); qi += 2+n;
+    }
+    // offsets that live in block 1 (texture pixels, geometry buffers) and in block 0 (descriptors, headers)
+    const o1 = new Set(), o0 = new Set();
+    for(const r of recs){
+      if(r.hi===AUD) continue;
+      if(r.hi===TEX_TYPE){ if(r.n===2){ o1.add(r.parts[1]); o0.add(r.parts[0]); } else o0.add(r.parts[0]); }
+      else if(r.hi===GEO){ for(const p of r.parts){ o1.add(p); o0.add(p); } }
+      else for(const p of r.parts) if(p<b0.length) o0.add(p);
+    }
+    const s1=[...o1].filter(o=>o<b1.length).sort((a,b)=>a-b), s0=[...o0].filter(o=>o<b0.length).sort((a,b)=>a-b);
+    const nxt = new Map(); for(let i=0;i<s1.length;i++) nxt.set(s1[i], i+1<s1.length ? s1[i+1] : b1.length);
+    tex = []; edits = new Map(); res = [];
+    recs.forEach((r,n)=>{
+      const o={n, hi:r.hi, lo:r.lo, np:r.n, parts:r.parts, cat:"oth", label:"Type "+hex8(r.hi), size:0, views:[]};
+      if(r.hi===TEX_TYPE){
+        o.cat="tex"; o.label="Texture";
+        if(r.n===2){
+          const desc=r.parts[0], data=r.parts[1];
+          if(desc+204<=b0.length && nxt.has(data)){
+            const fmt=b0dv.getUint32(desc+16,true), dim=b0dv.getUint32(desc+200,true), w=dim&0xffff, h=dim>>>16;
+            if(w && h){
+              const region=nxt.get(data)-data;
+              const t={i:tex.length,id:r.lo,fmt,w,h,data,region,ok:fmt in REPL && w>=4 && h>=4 && (w&3)===0 && (h&3)===0 && levelBytes(fmt,w,h)<=region,res:o};
+              tex.push(t); o.t=t;
+              const lv=chain(fmt,w,h,b1.length-data), l=lv[lv.length-1];
+              o.size = (fmt in FMT && l) ? l.off+l.n : region;
+            }
+          }
+          o.views.push({name:"Descriptor (block 0)",blk:0,off:desc,len:Math.min(204,b0.length-desc)});
+          if(nxt.has(data)) o.views.push({name:"Pixel data (block 1)",blk:1,off:data,len:nxt.get(data)-data});
+        } else if(r.n===1) o.views.push({name:"Descriptor (block 0)",blk:0,off:r.parts[0],len:gapIn(s0,r.parts[0],b0.length)});
+      } else if(r.hi===GEO){
+        o.cat="mesh"; o.label="Geometry buffer";
+        r.parts.forEach((p,k)=>{
+          const tag = r.n>1 ? (k?"Buffer B":"Buffer A") : "Buffer";
+          if(p<b0.length) o.views.push({name:tag+" · header (block 0)",blk:0,off:p,len:Math.min(4096,gapIn(s0,p,b0.length))});
+          if(p<b1.length){ const len=gapIn(s1,p,b1.length); o.views.push({name:tag+" · data (block 1)",blk:1,off:p,len}); o.size+=len; }
+        });
+      } else if(r.hi===MDL){
+        o.cat="mesh"; o.label="Model descriptor";
+        const p=r.parts[0]; if(p<b0.length){ const len=gapIn(s0,p,b0.length); o.views.push({name:"Descriptor (block 0)",blk:0,off:p,len}); o.size=len; }
+      } else if(r.hi===AUD && r.n===3){
+        o.cat="aud"; o.label="Audio · Ogg Vorbis";
+        const off=r.parts[2], info=off<b2.length ? oggInfo(b2,off) : null;
+        if(info){ o.aud={off,...info}; o.size=info.end-off; o.views.push({name:"Ogg stream (block 2)",blk:2,off,len:o.size}); }
+      } else {
+        const p=r.parts[0]; if(r.parts.length && p<b0.length){ const len=gapIn(s0,p,b0.length); o.views.push({name:"Data (block 0)",blk:0,off:p,len}); o.size=len; }
+      }
+      res.push(o);
+    });
+    if(!res.length) throw new Error("No resources found in this file.");
+    setBar(null);
+    setStatus("Opened "+fileName+" · "+res.length.toLocaleString()+" resources · 3 verified streams.", false, true);
+    const cnt=c=>res.filter(r=>r.cat===c).length;
+    const fi=$("#fInfo"); fi.textContent="";
+    for(const [k,v] of [["File",fileName],["Size",(buf.length/1048576).toFixed(1)+" MB"],
+      ["Block 0",kb(blocks[0].usize)+" unpacked · descriptors"],["Block 1",kb(blocks[1].usize)+" unpacked · textures, geometry"],["Block 2",kb(blocks[2].usize)+" unpacked · audio"],
+      ["Resources",String(res.length)],["Textures",cnt("tex")+" ("+tex.length+" with pixel data)"],["Mesh",String(cnt("mesh"))],["Audio",String(cnt("aud"))],["Other",String(cnt("oth"))]]){
+      const a=document.createElement("dt"), b=document.createElement("dd"); a.textContent=k; b.textContent=v; fi.append(a,b);
+    }
+    for(const b of document.querySelectorAll("#tabs button")){ const c=b.dataset.tab; b.querySelector("small")?.remove(); const s=document.createElement("small"); s.textContent=c==="all"?res.length:cnt(c); b.append(s); }
+    $("#browser").hidden=false; $("#viewer").hidden=false; updateSave();
+    renderList(true);
+  }catch(e){ console.error(e); setBar(null); setStatus(e.message||String(e), true); }
+}
+/* ---------- decoders ---------- */
+const MOD=[[2,8,-2,-8],[5,17,-5,-17],[9,29,-9,-29],[13,42,-13,-42],[18,60,-18,-60],[24,80,-24,-80],[33,106,-33,-106],[47,183,-47,-183]];
+const DT=[3,6,11,16,23,32,41,64];
+const EACT=[[-3,-6,-9,-15,2,5,8,14],[-3,-7,-10,-13,2,6,9,12],[-2,-5,-8,-13,1,4,7,12],[-2,-4,-6,-13,1,3,5,12],[-3,-6,-8,-12,2,5,7,11],[-3,-7,-9,-11,2,6,8,10],[-4,-7,-8,-11,3,6,7,10],[-3,-5,-8,-11,2,4,7,10],[-2,-6,-8,-10,1,5,7,9],[-2,-5,-8,-10,1,4,7,9],[-2,-4,-8,-10,1,3,7,9],[-2,-5,-7,-10,1,4,6,9],[-3,-4,-7,-10,2,3,6,9],[-1,-2,-3,-10,0,1,2,9],[-4,-6,-8,-9,3,5,7,8],[-3,-5,-7,-9,2,4,6,8]];
+const e5=v=>(v<<3)|(v>>2), e4=v=>(v<<4)|v, e6=v=>(v<<2)|(v>>4), e7=v=>(v<<1)|(v>>6);
+const cl=v=>v<0?0:v>255?255:v;
+const blk = new Uint8Array(48); // r,g,b per pixel k=x*4+y
+
+function etc2Block(s,o){
+  const b0_=s[o],b1_=s[o+1],b2_=s[o+2],b3_=s[o+3];
+  const msb=(s[o+4]<<8)|s[o+5], lsb=(s[o+6]<<8)|s[o+7];
+  const diff=(b3_>>1)&1; let mode=0; // 0 individual,1 diff,2 T,3 H,4 planar
+  let r=0,g=0,bl=0,dr=0,dg=0,db=0;
+  if(diff){
+    r=b0_>>3; g=b1_>>3; bl=b2_>>3; dr=((b0_&7)^4)-4; dg=((b1_&7)^4)-4; db=((b2_&7)^4)-4;
+    if(r+dr<0||r+dr>31) mode=2; else if(g+dg<0||g+dg>31) mode=3; else if(bl+db<0||bl+db>31) mode=4; else mode=1;
+  }
+  if(mode<2){
+    const flip=b3_&1, t1=(b3_>>5)&7, t2=(b3_>>2)&7;
+    let c1,c2;
+    if(mode===1){ c1=[e5(r),e5(g),e5(bl)]; c2=[e5(r+dr),e5(g+dg),e5(bl+db)]; }
+    else { c1=[e4(b0_>>4),e4(b1_>>4),e4(b2_>>4)]; c2=[e4(b0_&15),e4(b1_&15),e4(b2_&15)]; }
+    for(let k=0;k<16;k++){
+      const x=k>>2,y=k&3, sub=flip?(y>=2):(x>=2), c=sub?c2:c1, idx=(((msb>>k)&1)<<1)|((lsb>>k)&1), m=MOD[sub?t2:t1][idx];
+      blk[k*3]=cl(c[0]+m); blk[k*3+1]=cl(c[1]+m); blk[k*3+2]=cl(c[2]+m);
+    }
+  } else if(mode===2||mode===3){
+    let c1,c2,pal;
+    if(mode===2){
+      const R1=((b0_>>1)&0xC)|(b0_&3), G1=b1_>>4, B1=b1_&15, R2=b2_>>4, G2=b2_&15, B2=b3_>>4;
+      const d=DT[((b3_>>1)&6)|(b3_&1)]; c1=[e4(R1),e4(G1),e4(B1)]; c2=[e4(R2),e4(G2),e4(B2)];
+      pal=[c1,c2.map(v=>cl(v+d)),c2,c2.map(v=>cl(v-d))];
+    } else {
+      const R1=(b0_>>3)&15, G1=((b0_&7)<<1)|((b1_>>4)&1), B1=(b1_&8)|((b1_&3)<<1)|(b2_>>7);
+      const R2=(b2_>>3)&15, G2=((b2_&7)<<1)|(b3_>>7), B2=(b3_>>3)&15;
+      const v1=(R1<<8)|(G1<<4)|B1, v2=(R2<<8)|(G2<<4)|B2;
+      const d=DT[(b3_&4)|((b3_&1)<<1)|(v1>=v2?1:0)]; c1=[e4(R1),e4(G1),e4(B1)]; c2=[e4(R2),e4(G2),e4(B2)];
+      pal=[c1.map(v=>cl(v+d)),c1.map(v=>cl(v-d)),c2.map(v=>cl(v+d)),c2.map(v=>cl(v-d))];
+    }
+    for(let k=0;k<16;k++){ const c=pal[(((msb>>k)&1)<<1)|((lsb>>k)&1)]; blk[k*3]=c[0]; blk[k*3+1]=c[1]; blk[k*3+2]=c[2]; }
+  } else {
+    const RO=e6((b0_>>1)&0x3F), GO=e7(((b0_&1)<<6)|((b1_>>1)&0x7F)), BO=e6(((b1_&1)<<5)|(b2_&0x18)|((b2_&3)<<1)|(b3_>>7));
+    const RH=e6(((b3_&0x7C)>>1)|(b3_&1)), GH=e7((s[o+4]>>1)&0x7F), BH=e6(((s[o+4]&1)<<5)|(s[o+5]>>3));
+    const RV=e6(((s[o+5]&7)<<3)|(s[o+6]>>5)), GV=e7(((s[o+6]&0x1F)<<2)|(s[o+7]>>6)), BV=e6(s[o+7]&0x3F);
+    for(let k=0;k<16;k++){ const x=k>>2,y=k&3;
+      blk[k*3]=cl((x*(RH-RO)+y*(RV-RO)+4*RO+2)>>2); blk[k*3+1]=cl((x*(GH-GO)+y*(GV-GO)+4*GO+2)>>2); blk[k*3+2]=cl((x*(BH-BO)+y*(BV-BO)+4*BO+2)>>2); }
+  }
+}
+function decodeLevel(fmt,src,off,w,h){
+  const out = new Uint8ClampedArray(w*h*4);
+  if(fmt===1){ out.set(src.subarray(off,off+w*h*4)); return out; }
+  if(fmt===6){ for(let i=0;i<w*h;i++){ const v=src[off+i]; out[i*4]=out[i*4+1]=out[i*4+2]=v; out[i*4+3]=255; } return out; }
+  if(fmt===2||fmt===4||fmt===7){
+    for(let i=0;i<w*h;i++){ const r=src[off+i*2], g=src[off+i*2+1], q=i*4; out[q+3]=255;
+      if(CM==="r"){ out[q]=out[q+1]=out[q+2]=r; } else if(CM==="g"){ out[q]=out[q+1]=out[q+2]=g; }
+      else if(CM==="rg"){ out[q]=r; out[q+1]=g; out[q+2]=0; }
+      else { const x=r/127.5-1, y=g/127.5-1, z=Math.sqrt(Math.max(0,1-x*x-y*y)); out[q]=r; out[q+1]=g; out[q+2]=Math.round((z+1)*127.5); } }
+    return out; }
+  const bw=w>>2, bh=h>>2, bpb = fmt===15?8:16;
+  for(let by=0;by<bh;by++) for(let bx=0;bx<bw;bx++){
+    const o = off+(by*bw+bx)*bpb;
+    let al=null;
+    if(fmt===16){
+      const base=src[o], mult=src[o+1]>>4, tb=EACT[src[o+1]&15];
+      let bits_hi=(src[o+2]<<16)|(src[o+3]<<8)|src[o+4], bits_lo=(src[o+5]<<16)|(src[o+6]<<8)|src[o+7];
+      al=new Uint8Array(16);
+      for(let k=0;k<16;k++){ const sh = k<8 ? 21-3*k : 21-3*(k-8); const ix=((k<8?bits_hi:bits_lo)>>sh)&7; al[k]=cl(base+tb[ix]*mult); }
+      etc2Block(src,o+8);
+    } else etc2Block(src,o);
+    for(let k=0;k<16;k++){ const x=bx*4+(k>>2), y=by*4+(k&3), p=(y*w+x)*4;
+      out[p]=blk[k*3]; out[p+1]=blk[k*3+1]; out[p+2]=blk[k*3+2]; out[p+3]=al?al[k]:255; }
+  }
+  return out;
+}
+function decodeTex(t, maxW){
+  CM = t.cm || DEFCM[t.fmt] || "r"; const lv = chain(t.fmt,t.w,t.h,Math.max(t.region,b1.length-t.data)); if(!lv.length) throw new Error("no data"); let L = lv[0];
+  if(maxW) for(const l of lv){ if(l.w>=4 || t.fmt<15){ L=l; if(l.w<=maxW) break; } }
+  return {w:L.w,h:L.h,rgba:decodeLevel(t.fmt,b1,t.data+L.off,L.w,L.h)};
+}
+
+/* ---------- encoders ---------- */
+function encSub(px,ks,c){
+  let best=1e18,bt=0,bidx=null;
+  for(let t=0;t<8;t++){
+    const a=MOD[t][0], b=MOD[t][1], m=[a,b,-a,-b]; let err=0; const idx=new Array(ks.length);
+    for(let j=0;j<ks.length;j++){
+      const k=ks[j]*3, pr=px[k], pg=px[k+1], pb=px[k+2]; let be=1e18,bi=0;
+      for(let i=0;i<4;i++){ const dr=cl(c[0]+m[i])-pr, dg=cl(c[1]+m[i])-pg, db=cl(c[2]+m[i])-pb, e=dr*dr+dg*dg+db*db; if(e<be){be=e;bi=i;} }
+      err+=be; idx[j]=bi;
+    }
+    if(err<best){best=err;bt=t;bidx=idx;}
+  }
+  return {err:best,t:bt,idx:bidx};
+}
+const SUBS=[[[],[]],[[],[]]];
+for(let f=0;f<2;f++) for(let k=0;k<16;k++){ const x=k>>2,y=k&3; SUBS[f][(f?y:x)<2?0:1].push(k); }
+function encETC1(px,out,o){
+  let best=null;
+  for(let flip=0;flip<2;flip++){
+    const A=SUBS[flip][0], B=SUBS[flip][1];
+    const avg=ks=>{const s=[0,0,0]; for(const k of ks){s[0]+=px[k*3];s[1]+=px[k*3+1];s[2]+=px[k*3+2];} return s.map(v=>v/ks.length);};
+    const a=avg(A), b=avg(B);
+    // individual (4-bit)
+    {
+      const q=v=>Math.min(15,Math.max(0,Math.round(v/17))), qa=a.map(q), qb=b.map(q);
+      const sa=encSub(px,A,qa.map(v=>v*17)), sb=encSub(px,B,qb.map(v=>v*17)), err=sa.err+sb.err;
+      if(!best||err<best.err) best={err,flip,mode:0,qa,qb,sa,sb};
+    }
+    // differential (5-bit, delta -4..3)
+    {
+      const q=v=>Math.min(31,Math.max(0,Math.round(v*31/255))), qa=a.map(q);
+      const qb=b.map(q).map((v,i)=>Math.min(qa[i]+3,Math.max(qa[i]-4,v)));
+      const sa=encSub(px,A,qa.map(e5)), sb=encSub(px,B,qb.map(e5)), err=sa.err+sb.err;
+      if(err<best.err) best={err,flip,mode:1,qa,qb,sa,sb};
+    }
+  }
+  const {flip,mode,qa,qb,sa,sb}=best;
+  if(mode===1){ out[o]=(qa[0]<<3)|((qb[0]-qa[0])&7); out[o+1]=(qa[1]<<3)|((qb[1]-qa[1])&7); out[o+2]=(qa[2]<<3)|((qb[2]-qa[2])&7); }
+  else { out[o]=(qa[0]<<4)|qb[0]; out[o+1]=(qa[1]<<4)|qb[1]; out[o+2]=(qa[2]<<4)|qb[2]; }
+  out[o+3]=(sa.t<<5)|(sb.t<<2)|(mode<<1)|flip;
+  let ms=0, ls=0;
+  const A=SUBS[flip][0], B=SUBS[flip][1];
+  const put=(ks,idx)=>{ for(let j=0;j<ks.length;j++){ const k=ks[j], v=idx[j]; ms|=((v>>1)&1)<<k; ls|=(v&1)<<k; } };
+  put(A,sa.idx); put(B,sb.idx);
+  out[o+4]=ms>>8; out[o+5]=ms&255; out[o+6]=ls>>8; out[o+7]=ls&255;
+}
+const EACR=EACT.map(t=>[Math.min(...t),Math.max(...t)]);
+function encEAC(al,out,o){
+  let mn=255,mx=0; for(let k=0;k<16;k++){ if(al[k]<mn)mn=al[k]; if(al[k]>mx)mx=al[k]; }
+  if(mn===mx){ out[o]=mn; out[o+1]=0; out[o+2]=out[o+3]=out[o+4]=out[o+5]=out[o+6]=out[o+7]=0; return; }
+  let best=1e18,bb=0,bm=1,bt=0,bidx=null;
+  for(let t=0;t<16;t++){
+    const tb=EACT[t], [tmin,tmax]=EACR[t], m0=Math.min(15,Math.max(1,Math.ceil((mx-mn)/(tmax-tmin))));
+    for(const m of [m0, Math.min(15,m0+1)]){
+      const base=Math.min(255,Math.max(0,Math.round((mn+mx)/2 - m*(tmax+tmin)/2)));
+      let err=0; const idx=new Array(16);
+      for(let k=0;k<16;k++){ let be=1e18,bi=0; for(let i=0;i<8;i++){ const d=cl(base+tb[i]*m)-al[k]; const e=d*d; if(e<be){be=e;bi=i;} } err+=be; idx[k]=bi; }
+      if(err<best){best=err;bb=base;bm=m;bt=t;bidx=idx;}
+    }
+  }
+  let hi=0,lo=0; for(let k=0;k<16;k++){ if(k<8) hi|=bidx[k]<<(21-3*k); else lo|=bidx[k]<<(21-3*(k-8)); }
+  out[o]=bb; out[o+1]=(bm<<4)|bt; out[o+2]=hi>>16; out[o+3]=(hi>>8)&255; out[o+4]=hi&255; out[o+5]=lo>>16; out[o+6]=(lo>>8)&255; out[o+7]=lo&255;
+}
+async function encodeLevel(rgba,w,h,fmt,out,o,onProg){
+  if(fmt===1){ out.set(rgba,o); return; }
+  const bw=Math.ceil(w/4), bh=Math.ceil(h/4), bpb=fmt===15?8:16, px=new Int32Array(48), al=new Int32Array(16);
+  let last=performance.now();
+  for(let by=0;by<bh;by++){
+    for(let bx=0;bx<bw;bx++){
+      for(let k=0;k<16;k++){
+        const sx=Math.min(w-1,bx*4+(k>>2)), sy=Math.min(h-1,by*4+(k&3)), p=(sy*w+sx)*4;
+        px[k*3]=rgba[p]; px[k*3+1]=rgba[p+1]; px[k*3+2]=rgba[p+2]; al[k]=rgba[p+3];
+      }
+      const bo=o+(by*bw+bx)*bpb;
+      if(fmt===16){ encEAC(al,out,bo); encETC1(px,out,bo+8); } else encETC1(px,out,bo);
+    }
+    if(performance.now()-last>40){ last=performance.now(); if(onProg) onProg(by/bh); await tick(); }
+  }
+}
+function downsample(src,w,h){
+  const w2=Math.max(1,w>>1), h2=Math.max(1,h>>1), out=new Uint8ClampedArray(w2*h2*4);
+  for(let y=0;y<h2;y++) for(let x=0;x<w2;x++){
+    const x0=Math.min(w-1,x*2), x1=Math.min(w-1,x*2+1), y0=Math.min(h-1,y*2), y1=Math.min(h-1,y*2+1);
+    for(let c=0;c<4;c++) out[(y*w2+x)*4+c]=(src[(y0*w+x0)*4+c]+src[(y0*w+x1)*4+c]+src[(y1*w+x0)*4+c]+src[(y1*w+x1)*4+c]+2)>>2;
+  }
+  return {w:w2,h:h2,rgba:out};
+}
+
+function fmtName(t){ return FMT[t.fmt] || ("format "+t.fmt+" (data map)"); }
+async function fillThumb(t,box){
+  box.textContent="";
+  if(!(t.fmt in FMT) || (t.fmt>=15 && (t.w<4 || t.h<4))){ const s=document.createElement("span"); s.textContent="not viewable"; box.appendChild(s); return; }
+  try{
+    const d=decodeTex(t,128), cv=document.createElement("canvas"); cv.width=d.w; cv.height=d.h;
+    cv.getContext("2d").putImageData(new ImageData(d.rgba,d.w,d.h),0,0); box.appendChild(cv);
+  }catch(e){ const s=document.createElement("span"); s.textContent="decode error"; box.appendChild(s); }
+}
+function drawPreview(){
+  const t=tex[cur], cv=$("#sCanvas");
+  if(!(t.fmt in FMT)){ cv.width=cv.height=1; return; }
+  const d=decodeTex(t,0); cv.width=d.w; cv.height=d.h; cv.getContext("2d").putImageData(new ImageData(d.rgba,d.w,d.h),0,0);
+  cv.style.width=Math.min(d.w,560)+"px";
+}
+async function doReplace(file){
+  const t=tex[cur], i=cur;
+  const note=$("#sNote"), setN=s=>note.textContent=s;
+  try{
+    setN("Loading image…");
+    const bmp=await createImageBitmap(file);
+    const cv=document.createElement("canvas"); cv.width=t.w; cv.height=t.h; const ctx=cv.getContext("2d",{willReadFrequently:true});
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+    const keepA = t.fmt!==15 && $("#oAlpha").checked;
+    if(!keepA){ ctx.fillStyle=$("#oBg").value; ctx.fillRect(0,0,t.w,t.h); }
+    const n=+$("#oTile").value, fit=$("#oFit").value, cw=t.w/n, ch=t.h/n;
+    if($("#oFlip").checked){ ctx.translate(0,t.h); ctx.scale(1,-1); }
+    for(let ty=0;ty<n;ty++) for(let tx=0;tx<n;tx++){
+      const dx=tx*cw, dy=ty*ch;
+      if(fit==="stretch") ctx.drawImage(bmp,dx,dy,cw,ch);
+      else if(fit==="cover"){ const s=Math.max(cw/bmp.width,ch/bmp.height), sw=cw/s, sh=ch/s; ctx.drawImage(bmp,(bmp.width-sw)/2,(bmp.height-sh)/2,sw,sh,dx,dy,cw,ch); }
+      else { const s=Math.min(cw/bmp.width,ch/bmp.height), dw=bmp.width*s, dh=bmp.height*s; ctx.drawImage(bmp,dx+(cw-dw)/2,dy+(ch-dh)/2,dw,dh); }
+    }
+    let lvl={w:t.w,h:t.h,rgba:new Uint8ClampedArray(ctx.getImageData(0,0,t.w,t.h).data)};
+    if(t.fmt===15 || !keepA) for(let p=3;p<lvl.rgba.length;p+=4) lvl.rgba[p]=255;
+    const plan=chain(t.fmt,t.w,t.h,t.region);
+    if(!edits.has(i)) edits.set(i,{orig:b1.slice(t.data,t.data+t.region)});
+    for(let l=0;l<plan.length;l++){
+      if(l>0) lvl=downsample(lvl.rgba,lvl.w,lvl.h);
+      setN("Encoding level "+(l+1)+" of "+plan.length+"…");
+      await encodeLevel(lvl.rgba,lvl.w,lvl.h,t.fmt,b1,t.data+plan[l].off,p=>setN("Encoding level "+(l+1)+" of "+plan.length+" · "+Math.round(p*100)+"%"));
+    }
+    setN("Replaced. Tap Save GLOBAL.IFF when you are done with all textures.");
+    $("#sRevert").disabled=false; drawPreview(); refreshCell(i); updateSave();
+    const st=[...$("#sInfo").querySelectorAll("dd")].pop(); if(st) st.textContent="replaced";
+  }catch(e){ console.error(e); setN("Could not use that image: "+(e.message||e)); }
+}
+function revert(){
+  const e=edits.get(cur); if(!e) return; const t=tex[cur];
+  b1.set(e.orig,t.data); edits.delete(cur); $("#sRevert").disabled=true; drawPreview(); refreshCell(cur); updateSave();
+  const st=[...$("#sInfo").querySelectorAll("dd")].pop(); if(st) st.textContent="original";
+  $("#sNote").textContent="Reverted to the original texture.";
+}
+function updateSave(){
+  const n=edits.size; $("#saveInfo").textContent = n? n+" texture"+(n>1?"s":"")+" replaced" : "No changes yet.";
+  $("#saveBtn").disabled = !n;
+}
+
+/* ---------- output ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){ let c=0xffffffff; for(let i=0;i<u8.length;i++) c=crcT[(c^u8[i])&255]^(c>>>8); return (c^0xffffffff)>>>0; }
+function makeZip(name,data){
+  const nm=new TextEncoder().encode(name), crc=crc32(data), n=data.length, d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const lh=new DataView(new ArrayBuffer(30)); lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true); lh.setUint16(10,time,true); lh.setUint16(12,date,true); lh.setUint32(14,crc,true); lh.setUint32(18,n,true); lh.setUint32(22,n,true); lh.setUint16(26,nm.length,true); lh.setUint16(28,0,true);
+  const cd=new DataView(new ArrayBuffer(46)); cd.setUint32(0,0x02014b50,true); cd.setUint16(4,20,true); cd.setUint16(6,20,true); cd.setUint16(8,0x0800,true); cd.setUint16(10,0,true); cd.setUint16(12,time,true); cd.setUint16(14,date,true); cd.setUint32(16,crc,true); cd.setUint32(20,n,true); cd.setUint32(24,n,true); cd.setUint16(28,nm.length,true); cd.setUint32(42,0,true);
+  const eo=new DataView(new ArrayBuffer(22)); eo.setUint32(0,0x06054b50,true); eo.setUint16(8,1,true); eo.setUint16(10,1,true); eo.setUint32(12,46+nm.length,true); eo.setUint32(16,30+nm.length+n,true);
+  return new Blob([lh,nm,data,cd,nm,eo]);
+}
+async function deliver(name,blobOrBytes,asZipName){
+  if(window.AndroidBridge){
+    const blob=blobOrBytes instanceof Blob?blobOrBytes:new Blob([blobOrBytes]);
+    if(!AndroidBridge.begin(name)) throw new Error("Could not create the file");
+    const CH=3*1024*1024;
+    for(let p=0;p<blob.size;p+=CH){
+      const b64=await new Promise((ok,bad)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=()=>bad(r.error); r.readAsDataURL(blob.slice(p,p+CH)); });
+      if(!AndroidBridge.chunk(b64)) throw new Error("Write failed");
+    }
+    const where=AndroidBridge.end(); if(!where) throw new Error("Could not finish saving");
+    return {how:"direct",where};
+  }
+  let dl=null;
+  try{ if(window.claude && window.claude.use) dl=await window.claude.use("downloads"); }catch(_){}
+  if(dl){
+    if(asZipName){ const bytes=blobOrBytes instanceof Uint8Array?blobOrBytes:new Uint8Array(await blobOrBytes.arrayBuffer()); return {how:"zip",res:await dl.save({filename:asZipName,data:makeZip(name,bytes)})}; }
+    return {how:"file",res:await dl.save({filename:name,data:blobOrBytes})};
+  }
+  const url=URL.createObjectURL(blobOrBytes instanceof Blob?blobOrBytes:new Blob([blobOrBytes]));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return {how:"direct"};
+}
+async function saveIFF(){
+  const btn=$("#saveBtn"); btn.disabled=true;
+  try{
+    $("#saveInfo").textContent="Compressing… this takes a moment"; await tick();
+    const z=await deflate(b1), oldC=blocks[1].csize, newC=16+z.length, delta=newC-oldC;
+    const b1o=blocks[1].off, tailOff=blocks[2].off;
+    const head=buf.slice(0,b1o), hdv=new DataView(head.buffer);
+    const set64=(qi,v)=>{ hdv.setUint32(qi*8,v>>>0,true); hdv.setUint32(qi*8+4,Math.floor(v/4294967296),true); };
+    set64(blocks[1].q+5,newC); set64(blocks[2].q+4,blocks[2].off+delta);
+    const chunk=buf.slice(b1o,b1o+16); new DataView(chunk.buffer).setUint32(8,newC,false);
+    const tail=buf.subarray(tailOff);
+    const out=new Uint8Array(head.length+16+z.length+tail.length); let p=0;
+    out.set(head,p); p+=head.length; out.set(chunk,p); p+=16; out.set(z,p); p+=z.length; out.set(tail,p);
+    $("#saveInfo").textContent="Saving…";
+    const r=await deliver("GLOBAL.IFF",out,"GLOBAL_modified.zip");
+    $("#saveInfo").textContent = r.how==="zip" ? "Saved GLOBAL_modified.zip. Unzip it, then copy GLOBAL.IFF into the game." : "Saved GLOBAL.IFF ("+(out.length/1048576).toFixed(1)+" MB).";
+    window.__lastOut = out;
+  }catch(e){ console.error(e); $("#saveInfo").textContent = e && e.code==="declined" ? "Save cancelled." : "Save failed: "+(e.message||e); }
+  btn.disabled=!edits.size;
+}
+async function exportPNG(){
+  const cv=$("#sCanvas"); const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  try{ await deliver("texture-"+cur+".png",blob); }catch(e){ $("#sNote").textContent="Export cancelled or unavailable."; }
+}
+
+/* ---------- list ---------- */
+function hay(r){
+  const t=r.t; return [r.n, hex8(r.lo).toLowerCase(), r.label.toLowerCase(), t ? t.w+"x"+t.h+" "+t.w+" "+t.h+" "+fmtName(t).toLowerCase()+(edits.has(t.i)?" edited":"") : ""].join(" ");
+}
+function subText(r){
+  if(r.t) return r.t.w+" × "+r.t.h+" · "+kb(r.size);
+  if(r.cat==="tex") return "no pixel data";
+  if(r.aud){ const s=Math.round(r.aud.dur), m=Math.floor(s/60); return m+":"+String(s%60).padStart(2,"0")+" · "+(r.aud.rate/1000)+" kHz · "+(r.aud.ch===1?"mono":r.aud.ch+" ch")+" · "+kb(r.size); }
+  return r.label+(r.size?" · "+kb(r.size):"");
+}
+function renderList(reset){
+  const q=$("#q").value.trim().toLowerCase().replace(/^#/,"");
+  const keep = !reset && pos>=0 && list[pos] ? list[pos] : null;
+  list=res.filter(r=>(tab==="all"||r.cat===tab) && (!q || hay(r).includes(q)));
+  const box=$("#list"); box.textContent=""; itemEl.clear(); if(io) io.disconnect();
+  io=new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ io.unobserve(e.target); const r=list[+e.target.dataset.p]; if(r&&r.t) fillThumb(r.t,e.target.querySelector(".th")); } },{root:box,rootMargin:"240px"});
+  const frag=document.createDocumentFragment();
+  list.forEach((r,p)=>{
+    const b=document.createElement("button"); b.type="button"; b.dataset.p=p; b.setAttribute("role","option");
+    b.className="item"+(r.t&&edits.has(r.t.i)?" edited":"")+(r.t?"":" g");
+    const th=document.createElement("div"); th.className="th"; th.textContent = r.t?"":(r.cat==="aud"?"♪":r.cat==="mesh"?"◇":r.cat==="tex"?"▨":"▢");
+    const tx=document.createElement("div"); tx.className="tx"; const bb=document.createElement("b"), sp=document.createElement("span");
+    bb.textContent="#"+r.n+" · "+hex8(r.lo); sp.textContent=subText(r); tx.append(bb,sp); b.append(th,tx);
+    b.addEventListener("click",()=>select(+b.dataset.p)); frag.append(b); itemEl.set(r.n,b); if(r.t) io.observe(b);
+  });
+  box.append(frag);
+  $("#count").textContent=list.length.toLocaleString()+" matching resources";
+  if(!list.length){ pos=-1; $("#pos").textContent="0 / 0"; $("#prev").disabled=$("#next").disabled=true; $("#viewer").hidden=true; return; }
+  $("#viewer").hidden=false;
+  const k = keep ? list.indexOf(keep) : -1;
+  select(k>=0?k:0, true);
+}
+function select(p){
+  pos=Math.max(0,Math.min(list.length-1,p)); const r=list[pos];
+  for(const el of itemEl.values()) el.removeAttribute("aria-current");
+  const el=itemEl.get(r.n); el.setAttribute("aria-current","true");
+  const box=$("#list"), top=el.offsetTop, bot=top+el.offsetHeight;
+  if(top<box.scrollTop) box.scrollTop=top; else if(bot>box.scrollTop+box.clientHeight) box.scrollTop=bot-box.clientHeight;
+  $("#pos").textContent=(pos+1)+" / "+list.length; $("#prev").disabled=pos<=0; $("#next").disabled=pos>=list.length-1;
+  showRes(r);
+}
+function refreshCell(i){ const r=tex[i].res, el=itemEl.get(r.n); if(el){ el.classList.toggle("edited",edits.has(i)); fillThumb(tex[i],el.querySelector(".th")); } }
+
+/* ---------- viewer ---------- */
+function fillInfo(rows){ const d=$("#sInfo"); d.textContent=""; for(const [k,v] of rows){ const a=document.createElement("dt"), b=document.createElement("dd"); a.textContent=k; b.textContent=v; d.append(a,b); } }
+function showRes(r){
+  if(audURL){ $("#aEl").pause(); URL.revokeObjectURL(audURL); audURL=null; $("#aEl").removeAttribute("src"); }
+  for(const id of ["#vTex","#vAud","#vRaw"]) $(id).hidden=true;
+  $("#vTitle").textContent="#"+r.n+" · "+hex8(r.lo); $("#vSub").textContent=r.label; cur=-1;
+  const base=[["Resource","#"+r.n+" · 0x"+hex8(r.lo)],["Type","0x"+hex8(r.hi)+" · "+r.label]];
+  if(r.t) return showTexture(r.t);
+  if(r.aud){
+    fillInfo([...base,["Format","Ogg Vorbis · "+r.aud.rate+" Hz · "+(r.aud.ch===1?"mono":r.aud.ch+" channels")],["Length",r.aud.dur.toFixed(2)+" s"],["Size",kb(r.size)+" (block 2 @"+r.aud.off+")"]]);
+    audURL=URL.createObjectURL(new Blob([b2.slice(r.aud.off,r.aud.end)],{type:"audio/ogg"})); $("#aEl").src=audURL; $("#vAud").hidden=false;
+    $("#sNote").textContent="If it will not play, your browser may not support Ogg Vorbis (iPhone Safari). Export the .ogg instead."; return;
+  }
+  rawViews=r.views.map(v=>({...v}));
+  fillInfo([...base,["Parts",r.parts.map(p=>p>1e15?"none":"0x"+p.toString(16)).join(", ")],["Size",r.size?kb(r.size):"unknown"],...(r.hi===GEO&&r.views[0]?[["Header value",String(b0dv.getUint32(r.views[0].off,true))]]:[])]);
+  const sel=$("#rawSel"); sel.textContent="";
+  rawViews.forEach((v,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=v.name+" · "+kb(v.len); sel.append(o); });
+  $("#rawExport").disabled=!rawViews.length; $("#vRaw").hidden=false;
+  const first=rawViews.find(v=>v.blk===1)||rawViews[0]; if(first) sel.value=rawViews.indexOf(first);
+  $("#modeSel").value = first&&first.blk===1 ? "image" : "words"; viewChanged(true);
+  $("#sNote").textContent = r.cat==="mesh" ? "This file does not say how its vertices are packed, so geometry is shown as an explorer: view a buffer as an image, as 3D points (set the format, stride and offset), as 32-bit words or as hex." : r.cat==="tex" ? "This texture entry has no readable pixel data in this file." : "Explorer view. Switch between image, words and hex, or export the raw data.";
+}
+const srcOf = v => v.blk===0 ? b0 : v.blk===1 ? b1 : b2;
+const curView = () => rawViews[+$("#rawSel").value||0];
+function curLen(v){ const m=srcOf(v).length-v.off, n=+$("#rL").value; return Math.max(1,Math.min(n>0?n:v.len,m)); }
+function viewChanged(fresh){
+  const v=curView(); const mode=$("#modeSel").value;
+  if(fresh&&v){ $("#rL").value=Math.min(v.len,srcOf(v).length-v.off); $("#iW").value=Math.max(1,Math.min(1024,Math.round(Math.sqrt(v.len)/16)*16||64)); }
+  const show={image:["lW","lC","lL"],points:["lT","lS","lO","lL"],words:["lL"],hex:["lL"]}[mode];
+  for(const id of ["lW","lC","lT","lS","lO","lL"]) $("#"+id).hidden=!show.includes(id);
+  $("#rcWrap").hidden=!(mode==="image"||mode==="points"); $("#hex").hidden=!(mode==="hex"||mode==="words");
+  if(!v){ $("#hex").hidden=false; $("#hex").textContent="No data for this resource."; $("#rcWrap").hidden=true; return; }
+  const src=srcOf(v), len=curLen(v), dvv=new DataView(src.buffer,src.byteOffset+v.off,len);
+  if(mode==="hex"){ const n=Math.min(len,4096); let s=""; for(let i=0;i<n;i+=16){ let h="",a=""; for(let j=0;j<16;j++){ if(i+j<n){ const c=src[v.off+i+j]; h+=c.toString(16).padStart(2,"0")+" "; a+=(c>31&&c<127)?String.fromCharCode(c):"."; } else h+="   "; } s+=(v.off+i).toString(16).padStart(8,"0")+"  "+h+" "+a+"\n"; } $("#hex").textContent=s+(len>n?"… first "+n+" of "+len+" bytes\n":""); }
+  else if(mode==="words"){ const n=Math.min(len>>2,512); let s="offset    hex        uint        float\n"; for(let i=0;i<n;i++){ const u=dvv.getUint32(i*4,true), f=dvv.getFloat32(i*4,true); s+=(i*4).toString(16).padStart(6,"0")+"    "+u.toString(16).padStart(8,"0")+"  "+String(u).padStart(10)+"  "+(Number.isFinite(f)&&(f===0||Math.abs(f)>1e-6&&Math.abs(f)<1e9)?f.toPrecision(6):"-")+"\n"; } $("#hex").textContent=s+((len>>2)>n?"… first "+n+" of "+(len>>2)+" words\n":""); }
+  else if(mode==="image") drawImg(src,v.off,len);
+  else drawPts(dvv,len);
+}
+function drawImg(src,off,len){
+  const W=Math.max(1,+$("#iW").value||256), C=+$("#iC").value, H=Math.min(2048,Math.ceil(len/(W*C))), cv=$("#rc"); cv.width=W; cv.height=H; cv.style.width="100%"; cv.style.maxWidth=Math.max(W,320)+"px";
+  const id=new ImageData(W,H), d=id.data;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p=(y*W+x)*C, q=(y*W+x)*4; if(p+C>len){ d[q+3]=255; continue; } const a=src[off+p];
+    d[q]=a; d[q+1]=C>1?src[off+p+1]:a; d[q+2]=C>2?src[off+p+2]:(C===2?0:a); d[q+3]=255; }
+  cv.getContext("2d").putImageData(id,0,0);
+}
+let pts=null, yaw=0.6, pitch=0.3;
+function drawPts(dvv,len){
+  const T=$("#pT").value, S=Math.max(1,+$("#pS").value||12), O=Math.max(0,+$("#pO").value||0), sz=T==="f32"?4:T[1]==="1"?2:1;
+  const rd=(o)=>T==="f32"?dvv.getFloat32(o,true):T==="i16"?dvv.getInt16(o,true)/32768:T==="u16"?dvv.getUint16(o,true)/65535:T==="i8"?dvv.getInt8(o)/128:dvv.getUint8(o)/255;
+  const n=Math.min(200000,Math.floor((len-O-sz*3)/S)+1); const a=[];
+  for(let i=0;i<n;i++){ const o=O+i*S; if(o+sz*3>len) break; const x=rd(o),y=rd(o+sz),z=rd(o+2*sz); if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z)&&Math.abs(x)<1e6&&Math.abs(y)<1e6&&Math.abs(z)<1e6) a.push(x,y,z); }
+  pts=Float32Array.from(a); const cv=$("#rc"); cv.width=420; cv.height=420; cv.style.width="100%"; cv.style.maxWidth="420px"; plot();
+}
+function plot(){
+  const cv=$("#rc"), g=cv.getContext("2d"); g.fillStyle=getComputedStyle(document.body).backgroundColor; g.fillRect(0,0,420,420);
+  const n=pts?pts.length/3:0; $("#sNote").dataset.n=n; if(!n){ g.fillStyle="#888"; g.font="14px sans-serif"; g.fillText("No valid points with these settings.",16,30); return; }
+  let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) for(let k=0;k<3;k++){ const v=pts[i*3+k]; if(v<mn[k]) mn[k]=v; if(v>mx[k]) mx[k]=v; }
+  const c=mn.map((v,k)=>(v+mx[k])/2), sc=190/Math.max(1e-9,...mx.map((v,k)=>v-mn[k]))*1, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#0cf";
+  for(let i=0;i<n;i++){ const x=(pts[i*3]-c[0])*sc, y=(pts[i*3+1]-c[1])*sc, z=(pts[i*3+2]-c[2])*sc; const x1=x*cy+z*sy, z1=-x*sy+z*cy, y1=y*cp-z1*sp; g.fillRect(210+x1,210-y1,1.5,1.5); }
+}
+async function exportRaw(){
+  const v=curView(); if(!v) return; const r=list[pos], len=curLen(v);
+  try{ await deliver(hex8(r.lo)+"_"+v.blk+"_"+v.off.toString(16)+".bin", new Blob([srcOf(v).slice(v.off,v.off+len)])); $("#sNote").textContent="Exported."; }catch(e){ $("#sNote").textContent="Export cancelled or unavailable."; }
+}
+async function exportAud(){ const r=list[pos]; try{ await deliver(hex8(r.lo)+".ogg", new Blob([b2.slice(r.aud.off,r.aud.end)],{type:"audio/ogg"})); $("#sNote").textContent="Exported."; }catch(e){ $("#sNote").textContent="Export cancelled or unavailable."; } }
+function showTexture(t){
+  cur=t.i;
+  const mips=chain(t.fmt,t.w,t.h,t.region).length;
+  fillInfo([["Size",t.w+"×"+t.h],["Format",fmtName(t)],["Mip levels",String(mips)],["ID","0x"+hex8(t.id)],["Data","@"+t.data+" ("+t.region+" bytes)"],["State",edits.has(t.i)?"replaced":"original"]]);
+  const rep=t.ok; $("#cmSel").value=t.cm||DEFCM[t.fmt]||"r"; $("#cmWrap").hidden=!(t.fmt in DEFCM)||t.fmt===6;
+  $("#sOpts").hidden=!rep; $("#replBtn").style.display=rep?"":"none"; $("#sExport").disabled=!(t.fmt in FMT); $("#sRevert").disabled=!edits.has(t.i);
+  $("#oAlphaWrap").style.display=t.fmt===16?"":"none";
+  $("#sNote").textContent=rep?(t.fmt===15?"This texture has no transparency. Transparent parts of your image are filled with the background colour.":""):"Viewable only. Replacing is supported for ETC2 and RGBA8 textures.";
+  drawPreview(); $("#vTex").hidden=false;
+}
+/* ---------- wiring ---------- */
+$("#fileIn").addEventListener("change",e=>{ const f=e.target.files[0]; if(f) openFile(f); e.target.value=""; });
+$("#imgIn").addEventListener("change",e=>{ const f=e.target.files[0]; if(f) doReplace(f); e.target.value=""; });
+for(const id of ["openBtn","replBtn"]) $("#"+id).addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.currentTarget.click(); } });
+$("#tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(!b||!res.length) return; tab=b.dataset.tab; for(const x of document.querySelectorAll("#tabs button")) x.setAttribute("aria-selected",x===b); pos=-1; renderList(true); });
+let qt=0; $("#q").addEventListener("input",()=>{ clearTimeout(qt); qt=setTimeout(()=>renderList(false),150); });
+$("#prev").addEventListener("click",()=>select(pos-1)); $("#next").addEventListener("click",()=>select(pos+1));
+$("#sRevert").addEventListener("click",revert); $("#sExport").addEventListener("click",exportPNG);
+$("#aExport").addEventListener("click",exportAud); $("#cmSel").addEventListener("change",()=>{ if(cur>=0){ tex[cur].cm=$("#cmSel").value; drawPreview(); refreshCell(cur); } });
+for(const id of ["modeSel","iW","iC","pT","pS","pO","rL"]) $("#"+id).addEventListener("input",()=>viewChanged(false));
+{ const cv=$("#rc"); let dn=null; cv.addEventListener("pointerdown",e=>{ dn=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); }); cv.addEventListener("pointerup",()=>dn=null); cv.addEventListener("pointermove",e=>{ if(!dn||$("#modeSel").value!=="points") return; yaw+=(e.clientX-dn[0])*0.01; pitch+=(e.clientY-dn[1])*0.01; dn=[e.clientX,e.clientY]; plot(); }); }
+$("#rawExport").addEventListener("click",exportRaw); $("#rawSel").addEventListener("change",()=>viewChanged(true));
+$("#saveBtn").addEventListener("click",saveIFF);
+})();
+</script></main></body></html>
